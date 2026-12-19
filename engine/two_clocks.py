@@ -84,7 +84,7 @@ class SlotPoolCache(Cache):
 
     def get_mask_sizes(self, cache_position: torch.Tensor, layer_idx: int = 0) -> tuple[int, int]:
         if self._mode == "single":
-            return self._pos + int(cache_position.shape[0]), 0
+            return self._pos + (cache_position if isinstance(cache_position, int) else int(cache_position.shape[0])), 0
         return self._max_kv, 0
 
     def update(
