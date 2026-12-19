@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Callable, Literal, Protocol, TypedDict
 
-from engine.baseline import ReferenceBaselineEngine
+from engine.two_clocks import TwoClocksEngine
 
 if TYPE_CHECKING:
     from transformers import Qwen2ForCausalLM
@@ -27,7 +27,21 @@ class Context(Protocol):
 
 
 def make_engine(context: Context, variant: Literal["optimized", "ablation"]) -> Engine:
-    """Day-1 stub delegating to ReferenceBaselineEngine until optimized engine is wired in."""
-    if variant in ("optimized", "ablation"):
-        return ReferenceBaselineEngine(context, chunk_size=128)
+    """Export optimized (batched decode + adaptive chunking) and ablation (fixed chunk=128) variants."""
+    if variant == "optimized":
+        return TwoClocksEngine(
+            context,
+            batch_decode=True,
+            chunk_active=128,
+            chunk_idle=512,
+            margin_eps=0.05,
+        )
+    if variant == "ablation":
+        return TwoClocksEngine(
+            context,
+            batch_decode=True,
+            chunk_active=128,
+            chunk_idle=128,
+            margin_eps=0.05,
+        )
     raise ValueError(f"Unknown variant: {variant}")
