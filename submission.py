@@ -27,21 +27,27 @@ class Context(Protocol):
 
 
 def make_engine(context: Context, variant: Literal["optimized", "ablation"]) -> Engine:
-    """Export optimized (batched decode + adaptive chunking) and ablation (fixed chunk=128) variants."""
+    """Export optimized (fused + PLD + prefix cache + two-clock SRPT) and ablation (fused-only FIFO)."""
     if variant == "optimized":
         return TwoClocksEngine(
             context,
-            batch_decode=True,
+            enable_pld=True,
+            enable_prefix_cache=True,
+            srpt_prefill=True,
             chunk_active=128,
             chunk_idle=512,
-            margin_eps=0.05,
+            k_max_solo=6,
+            k_max_mixed=4,
+            margin_eps=0.02,
         )
     if variant == "ablation":
         return TwoClocksEngine(
             context,
-            batch_decode=True,
+            enable_pld=False,
+            enable_prefix_cache=False,
+            srpt_prefill=False,
             chunk_active=128,
             chunk_idle=128,
-            margin_eps=0.05,
+            margin_eps=0.02,
         )
     raise ValueError(f"Unknown variant: {variant}")
