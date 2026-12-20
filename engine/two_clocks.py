@@ -216,7 +216,7 @@ class TwoClocksEngine:
         chunk_idle: int = 512,
         k_max_solo: int = 12,
         k_max_mixed: int = 12,
-        margin_eps: float = 0.02,
+        margin_eps: float = 0.06,
         slot_cap: int = 1024,
         prefix_block_size: int = 128,
         max_prefix_blocks: int = 64,
