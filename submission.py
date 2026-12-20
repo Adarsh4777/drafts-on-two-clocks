@@ -36,8 +36,8 @@ def make_engine(context: Context, variant: Literal["optimized", "ablation"]) -> 
             srpt_prefill=True,
             chunk_active=128,
             chunk_idle=512,
-            k_max_solo=12,
-            k_max_mixed=12,
+            k_max_solo=7,
+            k_max_mixed=7,
             margin_eps=0.06,
         )
     if variant == "ablation":
