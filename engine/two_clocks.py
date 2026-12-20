@@ -135,7 +135,6 @@ class _SlotReq:
     slot: int
     prefill_pos: int = 0
     seq_len: int = 0
-    pld_k: int = 5
     emitted: int = 0
     last_token: int | None = None
     cached_blocks: int = 0
@@ -214,9 +213,9 @@ class TwoClocksEngine:
         srpt_prefill: bool = True,
         chunk_active: int = 128,
         chunk_idle: int = 512,
-        k_max_solo: int = 7,
-        k_max_mixed: int = 7,
-        margin_eps: float = 0.06,
+        k_max_solo: int = 6,
+        k_max_mixed: int = 4,
+        margin_eps: float = 0.02,
         slot_cap: int = 1024,
         prefix_block_size: int = 128,
         max_prefix_blocks: int = 64,
@@ -370,7 +369,7 @@ class TwoClocksEngine:
 
         # 1. Schedule decoding streams (with optional PLD speculative drafts)
         for r in decoding:
-            max_k = min(r.pld_k, k_cap, r.remaining_output - 1, 7, self.slot_cap - 1 - r.seq_len)
+            max_k = min(k_cap, r.remaining_output - 1, 7, self.slot_cap - 1 - r.seq_len)
             drafts = r.propose_pld(max_k) if (self.enable_pld and max_k > 0) else []
             self.stats["pld_proposed"] += len(drafts)
 
@@ -389,7 +388,7 @@ class TwoClocksEngine:
 
         # 2. Schedule prefill chunk(s) within two-clock token budget
         if prefilling:
-            budget = max(32, self.chunk_active - len(token_ids)) if decoding else self.chunk_idle
+            budget = self.chunk_active if decoding else self.chunk_idle
             # Pack multiple short prefills into one budget when SRPT/adaptive is enabled
             targets = prefilling if self.srpt_prefill else prefilling[:1]
             for r in targets:
@@ -496,8 +495,6 @@ class TwoClocksEngine:
                         break
 
             self.stats["pld_accepted"] += accepted
-            if drafts:
-                r.pld_k = 7 if accepted == len(drafts) else 5
             # KV entries [base_pos .. base_pos + accepted] are exact; rejected tail is overwritten next step
             r.seq_len = base_pos + 1 + accepted
             r.last_token = last_committed
