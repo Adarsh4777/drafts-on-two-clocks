@@ -36,9 +36,9 @@ def make_engine(context: Context, variant: Literal["optimized", "ablation"]) -> 
             srpt_prefill=True,
             chunk_active=128,
             chunk_idle=512,
-            k_max_solo=6,
-            k_max_mixed=4,
-            margin_eps=0.02,
+            k_max_solo=12,
+            k_max_mixed=12,
+            margin_eps=0.06,
         )
     if variant == "ablation":
         return TwoClocksEngine(
@@ -48,6 +48,6 @@ def make_engine(context: Context, variant: Literal["optimized", "ablation"]) -> 
             srpt_prefill=False,
             chunk_active=128,
             chunk_idle=128,
-            margin_eps=0.02,
+            margin_eps=0.06,
         )
     raise ValueError(f"Unknown variant: {variant}")
